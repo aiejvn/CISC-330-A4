@@ -1,0 +1,16 @@
+Task 3 test: DAF lookup table
+=============================
+
+1 mm table
+  number of entries                              predicted 221                        computed 221                        difference 0.0e+00      (tol 0e+00)  PASS
+  smallest and largest spacing                   predicted [1, 1]                     computed [1, 1]                     difference 0.0e+00 mm   (tol 1e-12)  PASS
+  entries at 0, 10, 20, 70, 120, 170 mm          predicted [0.5, 0.75, 1, 0.75, 0.5, 0.25] computed [0.5, 0.75, 1, 0.75, 0.5, 0.25] difference 0.0e+00      (tol 1e-12)  PASS
+  lookup at 10.5 and 70.25 mm                    predicted [0.7625, 0.74875]          computed [0.7625, 0.74875]          difference 0.0e+00      (tol 1e-12)  PASS
+  lookup at -1 and 230 mm                        predicted [0, 0]                     computed [0, 0]                     difference 0.0e+00      (tol 0e+00)  PASS
+
+10 mm table
+  number of entries                              predicted 23                         computed 23                         difference 0.0e+00      (tol 0e+00)  PASS
+  lookup at 15 mm                                predicted 0.875                      computed 0.875                      difference 0.0e+00      (tol 1e-12)  PASS
+
+Number of checks: 7
+Number of failed checks: 0  ->  ALL CHECKS PASSED

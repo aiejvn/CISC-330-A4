@@ -1,0 +1,11 @@
+Task 2 test: effective dose rate after Co-60 decay
+==================================================
+
+  D0 after 0 years                               predicted 0.01                       computed 0.01                       difference 0.0e+00 Gy/min (tol 1e-12)  PASS
+  D0 after one half-life (5.27 years)            predicted 0.005                      computed 0.005                      difference 0.0e+00 Gy/min (tol 1e-12)  PASS
+  D0 after two half-lives (10.54 years)          predicted 0.0025                     computed 0.0025                     difference 0.0e+00 Gy/min (tol 1e-12)  PASS
+  D0 after 2.1 years of service                  predicted 0.0075866                  computed 0.00758656                 difference 3.9e-08 Gy/min (tol 1e-07)  PASS
+  D0 between a half and all of D0_nom            PASS  | less than one half-life has passed, so less than half of the dose rate is lost
+
+Number of checks: 5
+Number of failed checks: 0  ->  ALL CHECKS PASSED

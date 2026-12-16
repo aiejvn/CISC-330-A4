@@ -1,0 +1,19 @@
+Tests of geometry.py
+====================
+
+  frame from three points: axes i, j, k          difference 0.0e+00      (tol 1e-12)  PASS
+      predicted [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+      computed  [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  frame from three points: origin O              predicted [0.333333, 0.333333, 0]    computed [0.333333, 0.333333, 0]    difference 0.0e+00 mm   (tol 1e-12)  PASS
+  F^-1 F                                         difference 0.0e+00      (tol 1e-12)  PASS
+      predicted [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      computed  [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+  point (0,1,0) moved by F                       predicted [1, 2, 4]                  computed [1, 2, 4]                  difference 0.0e+00 mm   (tol 1e-12)  PASS
+  direction (0,1,0) moved by F                   predicted [0, 0, 1]                  computed [0, 0, 1]                  difference 6.1e-17      (tol 1e-12)  PASS
+  Rx(30): angle and axis                         predicted [30, 1, 0, 0]              computed [30, 1, 0, 0]              difference 2.1e-14      (tol 1e-12)  PASS
+  distance of (0,3,4) from the z axis            predicted 3                          computed 3                          difference 0.0e+00 mm   (tol 1e-12)  PASS
+  two points from the z axis at once             predicted [5, 1.41421]               computed [5, 1.41421]               difference 0.0e+00 mm   (tol 1e-12)  PASS
+  line and ellipsoid (2,3,4): t1, t2             predicted [3, 7]                     computed [3, 7]                     difference 0.0e+00 mm   (tol 1e-12)  PASS
+
+Number of checks: 9
+Number of failed checks: 0  ->  ALL CHECKS PASSED

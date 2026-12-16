@@ -1,0 +1,56 @@
+Task 1 test: the Gamma Knife to MRI transform F_MRI<-GK
+=======================================================
+
+Case 1: pure translation, slice at z_GK = 10 mm
+  on paper: Vertical rods keep their x and y: A1 (60,115,0), A3 (-60,115,0), R1 (95,60,0), R3 (95,-60,0), ...
+  on paper: Diagonals at z = 10: A2 x = z = 10, R2 and L2 y = -z = -10. So A2 (10,115,0), R2 (95,-10,0), L2 (-95,-10,0).
+  on paper: Anterior: d12 = 50, d23 = 70, t2 = L 50/120, P2 = (10,115,10). Right and left: d12 = 50, d23 = 70,
+  on paper: P2 = (95,-10,10) and (-95,-10,10). Every point moves down by 10: F = [I | (0,0,-10)].
+  P2 of localizer A in F_GK                      predicted [10, 115, 10]              computed [10, 115, 10]              difference 1.4e-14 mm   (tol 1e-09)  PASS
+  P2 of localizer R in F_GK                      predicted [95, -10, 10]              computed [95, -10, 10]              difference 1.4e-14 mm   (tol 1e-09)  PASS
+  P2 of localizer L in F_GK                      predicted [-95, -10, 10]             computed [-95, -10, 10]             difference 1.4e-14 mm   (tol 1e-09)  PASS
+  rotation part of F_MRI<-GK                     difference 2.2e-16      (tol 1e-12)  PASS
+      predicted [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+      computed  [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  translation part of F_MRI<-GK                  predicted [0, 0, -10]                computed [0, 0, -10]                difference 1.4e-14 mm   (tol 1e-09)  PASS
+  largest fiducial distance from its rod         predicted 0                          computed 0                          difference 3.8e-14 mm   (tol 1e-09)  PASS
+
+Case 2: pure rotation, the assignment's table (10 deg about +X)
+  on paper: Anterior: d12 = 60 - (-20.28) = 80.28, d23 = 39.72, t2 = 169.706 x 80.28 / 120 = 113.533,
+  on paper: P2 = (60,115,60) + t2 (-1,0,-1)/sqrt(2) = (-20.28,115,-20.28).
+  on paper: Right and left: d12 = d23 = 60.93, so P2 is the diagonal's middle, (95,0,0) and (-95,0,0).
+  on paper: F = [Rx(10) | 0]: Rx(10) = [[1,0,0],[0,0.98481,-0.17365],[0,0.17365,0.98481]].
+  on paper: The table is rounded to 0.01 mm, so we allow 0.01 mm and 0.001 in the rotation.
+  P2 of localizer A in F_GK                      predicted [-20.28, 115, -20.28]      computed [-20.28, 115, -20.28]      difference 1.4e-14 mm   (tol 1e-02)  PASS
+  P2 of localizer R in F_GK                      predicted [95, 0, 0]                 computed [95, 0, 0]                 difference 0.0e+00 mm   (tol 1e-02)  PASS
+  P2 of localizer L in F_GK                      predicted [-95, 0, 0]                computed [-95, 0, 0]                difference 0.0e+00 mm   (tol 1e-02)  PASS
+  rotation part of F_MRI<-GK                     difference 2.0e-05      (tol 1e-03)  PASS
+      predicted [[1, 0, 0], [0, 0.984808, -0.173648], [0, 0.173648, 0.984808]]
+      computed  [[1, -1.88755e-05, 3.32866e-06], [1.91668e-05, 0.984804, -0.173668], [0, 0.173668, 0.984804]]
+  translation part of F_MRI<-GK                  predicted [0, 0, 0]                  computed [0.000746062, -0.00136265, 0] difference 1.4e-03 mm   (tol 1e-02)  PASS
+  largest fiducial distance from its rod         predicted 0                          computed 0.00726984                 difference 7.3e-03 mm   (tol 1e-02)  PASS
+
+Case 3: rotation and translation, the table with x + 5 mm
+  on paper: Distances d12, d23 do not change, so the P2 points in F_GK are those of Case 2.
+  on paper: The three MRI points move by (5,0,0), so F = [Rx(10) | (5,0,0)].
+  P2 of localizer A in F_GK                      predicted [-20.28, 115, -20.28]      computed [-20.28, 115, -20.28]      difference 1.4e-14 mm   (tol 1e-02)  PASS
+  P2 of localizer R in F_GK                      predicted [95, 0, 0]                 computed [95, 0, 0]                 difference 0.0e+00 mm   (tol 1e-02)  PASS
+  P2 of localizer L in F_GK                      predicted [-95, 0, 0]                computed [-95, 0, 0]                difference 0.0e+00 mm   (tol 1e-02)  PASS
+  rotation part of F_MRI<-GK                     difference 2.0e-05      (tol 1e-03)  PASS
+      predicted [[1, 0, 0], [0, 0.984808, -0.173648], [0, 0.173648, 0.984808]]
+      computed  [[1, -1.88755e-05, 3.32866e-06], [1.91668e-05, 0.984804, -0.173668], [0, 0.173668, 0.984804]]
+  translation part of F_MRI<-GK                  predicted [5, 0, 0]                  computed [5.00075, -0.00136265, 0]  difference 1.4e-03 mm   (tol 1e-02)  PASS
+  largest fiducial distance from its rod         predicted 0                          computed 0.00726984                 difference 7.3e-03 mm   (tol 1e-02)  PASS
+
+Rotation of Case 2 as one angle and axis
+  rotation angle                                 predicted 10                         computed 10.0012                    difference 1.2e-03 deg  (tol 1e-02)  PASS
+  rotation axis                                  predicted [1, 0, 0]                  computed [1, 9.58338e-06, 0.000109526] difference 1.1e-04      (tol 1e-03)  PASS
+
+A beam position and direction moved with the Case 3 transformation
+  on paper: position (0,0,100) -> Rx(10) (0,0,100) + (5,0,0) = (5, -100 sin10, 100 cos10) = (5,-17.365,98.481)
+  on paper: direction (0,0,-1) -> Rx(10) (0,0,-1) = (0, sin10, -cos10) = (0,0.17365,-0.98481), no +5
+  beam position in F_MRI                         predicted [5, -17.3648, 98.4808]     computed [5.00108, -17.3682, 98.4804] difference 3.4e-03 mm   (tol 2e-02)  PASS
+  beam direction in F_MRI                        predicted [0, 0.173648, -0.984808]   computed [-3.32866e-06, 0.173668, -0.984804] difference 2.0e-05      (tol 1e-03)  PASS
+
+Number of checks: 22
+Number of failed checks: 0  ->  ALL CHECKS PASSED

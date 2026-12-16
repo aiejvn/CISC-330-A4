@@ -1,0 +1,16 @@
+Task 6 test: skin entry points
+==============================
+
+  straight down onto the top of the head         predicted [0, 0, 80]                 computed [0, 0, 80]                 difference 2.8e-14 mm   (tol 1e-03)  PASS  | t1 220.000 (on paper 220.0)
+  along +x onto the side of the head             predicted [-80, 0, 0]                computed [-80, 0, 0]                difference 2.8e-14 mm   (tol 1e-03)  PASS  | t1 220.000 (on paper 220.0)
+  straight down through the isocenter            predicted [-30, 60, 56.533]          computed [-30, 60, 56.5332]         difference 1.8e-04 mm   (tol 1e-03)  PASS  | t1 243.467 (on paper 243.467)
+  just touching the top (one root)               predicted [0, 0, 80]                 computed [0, 0, 80]                 difference 5.7e-14 mm   (tol 1e-03)  PASS  | t1 300.000 (on paper 300.0)
+  line passing above the head: no entry point    PASS
+  line starting inside the head: no entry point  PASS
+
+All 201 beams
+  largest |(x/a)^2 + (y/b)^2 + (z/c)^2 - 1|      predicted 0                          computed 0                          difference 1.2e-14      (tol 1e-12)  PASS
+  every entry point is before the isocenter      PASS  | t1 from 237.8 to 374.0 mm
+
+Number of checks: 8
+Number of failed checks: 0  ->  ALL CHECKS PASSED

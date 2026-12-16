@@ -1,0 +1,16 @@
+Task 4 test: RDF lookup table
+=============================
+
+0.5 mm table
+  number of entries                              predicted 46                         computed 46                         difference 0.0e+00      (tol 0e+00)  PASS
+  smallest and largest spacing                   predicted [0.5, 0.5]                 computed [0.5, 0.5]                 difference 0.0e+00 mm   (tol 1e-12)  PASS
+  lookup at 0, 7.5, 11.25, 15, 22.5 mm           predicted [1, 1, 0.75, 0.5, 0]       computed [1, 1, 0.75, 0.5, 0]       difference 0.0e+00      (tol 1e-12)  PASS
+  lookup at 7.25 and 18.75 mm                    predicted [1, 0.25]                  computed [1, 0.25]                  difference 0.0e+00      (tol 1e-12)  PASS
+  lookup at 30 mm                                predicted 0                          computed 0                          difference 0.0e+00      (tol 0e+00)  PASS
+
+1 mm table
+  number of entries (0 to 22, and 22.5)          predicted 24                         computed 24                         difference 0.0e+00      (tol 0e+00)  PASS
+  lookup at the corner 7.5 mm                    predicted 0.983333                   computed 0.983333                   difference 3.3e-07      (tol 1e-06)  PASS  | exact value is 1
+
+Number of checks: 7
+Number of failed checks: 0  ->  ALL CHECKS PASSED

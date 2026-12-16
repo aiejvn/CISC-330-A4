@@ -1,0 +1,5 @@
+Task 2: effective dose rate at the time of treatment
+
+D0 = D0_nom x 0.5^(t / T2) = 0.01 Gy/min x 0.5^(2.1 / 5.27)
+   = 0.01 Gy/min x 0.75866 = 0.0075866 Gy/min in the center of one pencil beam
+   = 75.9% of the nominal dose rate

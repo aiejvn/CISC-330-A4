@@ -1,0 +1,26 @@
+Task 1: Gamma Knife to MRI transform F_MRI<-GK
+
+Point P2 on each diagonal rod (lengths in mm)
+  A: P1, P2, P3 = A1, A2, A3   d12 = 80.28   d23 = 39.72   t2 = 113.53   P2 in F_MRI = [-20.28, 116.77, 0.0]   P2 in F_GK = [-20.28, 115.0, -20.28]
+  R: P1, P2, P3 = R3, R2, R1   d12 = 60.93   d23 = 60.93   t2 = 84.85   P2 in F_MRI = [95.0, 0.0, 0.0]   P2 in F_GK = [95.0, 0.0, 0.0]
+  L: P1, P2, P3 = L3, L2, L1   d12 = 60.93   d23 = 60.93   t2 = 84.85   P2 in F_MRI = [-95.0, 0.0, 0.0]   P2 in F_GK = [-95.0, 0.0, 0.0]
+
+F_MRI<-GK
+    1.00000   -0.00002    0.00000    0.00075
+    0.00002    0.98480   -0.17367   -0.00136
+    0.00000    0.17367    0.98480    0.00000
+    0.00000    0.00000    0.00000    1.00000
+
+Rotation: 10.001 deg about the axis [1.0, 0.0, 0.0001]
+Translation: [0.0007, -0.0014, 0.0] mm
+
+Marker-to-model agreement: each fiducial mapped back to F_GK, distance from its rod (mm)
+  A1: 0.0045
+  A2: 0.0028
+  A3: 0.0024
+  R3: 0.0050
+  R2: 0.0008
+  R1: 0.0037
+  L3: 0.0022
+  L2: 0.0020
+  L1: 0.0073
