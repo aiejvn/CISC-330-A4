@@ -7,7 +7,7 @@ Cases worked out on paper:
     h = 0, r_b = 7.5: the OAR minus everything farther than 7.5 mm from the line through its center,
         (4/3) pi (R^3 - (R^2 - r_b^2)^(3/2)) = (4/3) pi (3375 - 168.75^1.5) = 4954.81 mm^3.
     h = 30 = r_b + R (the beam just touches) and h = 37: 0.
-  h of the 54 deg ring beam at azimuth 0: u = (-0.809017, 0, -0.587785), OAR - isocenter = (30, -10, 20),
+  h of the 54 deg ring beam at longitude 0: u = (-0.809017, 0, -0.587785), OAR - isocenter = (30, -10, 20),
     u.(30,-10,20) = -36.0262, h = sqrt(1400 - 36.0262^2) = 10.105 mm.
   A beam touches the OAR exactly when h < r_b + R = 30 mm, so counting V > 0 and counting h < 30
     must give the same number.
@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from checks import CheckList
 import config
-from beams import beam_directions
+from beams import load_beams, beam_directions
 from beam_safety import intersection_volume, beam_safety, safety_ranking, initial_beam_mask, unblock_least_unsafe
 
 R = config.OAR_RADIUS_mm
@@ -41,10 +41,11 @@ checks.check("h = 30 and h = 37, r_b = 15: no overlap", [0, 0],
 
 checks.write()
 checks.write(f"All 201 beams, r_b = {config.BEAM_RADIUS_mm:g} mm")
-u, polar_deg, azimuth_deg = beam_directions()
+beam_ids, polar_deg, longitude_deg = load_beams()
+u = beam_directions(polar_deg, longitude_deg)
 h, V = beam_safety(u)
-first_beam = np.flatnonzero((polar_deg == 54.0) & (azimuth_deg == 0.0))[0]
-checks.check("h of the 54 deg ring beam at azimuth 0", 10.105, h[first_beam], 1e-3, "mm")
+first_beam = np.flatnonzero((polar_deg == 54.0) & (longitude_deg == 0.0))[0]
+checks.check(f"h of beam {beam_ids[first_beam]}, 54 deg ring at longitude 0", 10.105, h[first_beam], 1e-3, "mm")
 checks.check(f"beams with V > 0 vs beams with h < {config.BEAM_RADIUS_mm + R:g} mm", np.sum(h < config.BEAM_RADIUS_mm + R), np.sum(V > 0), 0)
 ranking = safety_ranking(h, V)
 checks.check_true("V never decreases along the ranking", np.all(np.diff(V[ranking]) >= 0))

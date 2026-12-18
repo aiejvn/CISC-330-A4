@@ -12,8 +12,8 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import config
 
-# The five rings of beams, from the 54 deg ring (dark teal) to the 84 deg ring (light teal).
-RING_COLORS = ["#1f6f6f", "#3a8686", "#54a1a1", "#79b5b5", "#9fc8c8"]
+# The five rings of beams, from ring E at 54 deg (dark teal) to ring A at 84 deg (light teal).
+RING_COLORS = {"E": "#1f6f6f", "D": "#3a8686", "C": "#54a1a1", "B": "#79b5b5", "A": "#9fc8c8"}
 PTV_COLOR = "#a00000"
 OAR_COLOR = "#5e4c5f"                  # dull purple
 HEAD_COLOR = "#b8b8b8"

@@ -11,10 +11,11 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 import config
 import plot_style as style
-from beams import beam_directions
+from beams import load_beams, beam_directions
 from beam_safety import intersection_volume, beam_safety, safety_ranking, initial_beam_mask
 
-u, polar_deg, azimuth_deg = beam_directions()
+beam_ids, polar_deg, longitude_deg = load_beams()
+u = beam_directions(polar_deg, longitude_deg)
 h, V = beam_safety(u)
 ranking = safety_ranking(h, V)
 mask = initial_beam_mask(V)
@@ -24,10 +25,10 @@ lines = ["Task 7: beam safety, from the safest to the least safe beam",
          f"Beam radius r_b = {r_b:g} mm, OAR radius R = {R:g} mm. A beam crosses the OAR when h < r_b + R = {r_b + R:g} mm.",
          f"{np.sum(V == 0)} beams miss the OAR and are on in the first plan, {np.sum(V > 0)} cross it and are blocked.",
          "",
-         "Beams blocked in the first plan for other beam radii (a beam crosses the OAR when h < r_b + R):"]
-lines += [f"  r_b = {radius:4.1f} mm: {np.sum(h < radius + R):3d} blocked" for radius in (7.5, 10.0, 12.5, 15.0, 17.5, 20.0, 22.5)]
-lines += ["", "rank  beam  polar (deg)  azimuth (deg)   h (mm)   V (mm^3)   first plan"]
-lines += [f"{rank + 1:4d}  {j + 1:4d}  {polar_deg[j]:10.1f}  {azimuth_deg[j]:12.2f}  {h[j]:7.2f}  {V[j]:9.1f}   "
+         "Beams blocked in the first plan for other beam diameters (r_b = diameter / 2, blocked when h < r_b + R):"]
+lines += [f"  {diameter:2d} mm beam: {np.sum(h < diameter / 2 + R):3d} blocked" for diameter in range(20, 42, 2)]
+lines += ["", "rank  beam  polar (deg)  longitude (deg)   h (mm)   V (mm^3)   first plan"]
+lines += [f"{rank + 1:4d}  {beam_ids[j]:>4s}  {polar_deg[j]:10.1f}  {longitude_deg[j]:14.2f}  {h[j]:7.2f}  {V[j]:9.1f}   "
           f"{'on' if mask[j] else 'blocked'}" for rank, j in enumerate(ranking)]
 os.makedirs(config.OUTPUT_DIR, exist_ok=True)
 with open(os.path.join(config.OUTPUT_DIR, "task7_beam_safety.txt"), "w") as f:
@@ -58,7 +59,7 @@ ax.text(along_oar + 1.5, h_ex / 2, "$h$", fontsize=10)
 ax.set_aspect("equal")
 ax.set_xlabel("along the beam, from the isocenter (mm), beam travels to the right")
 ax.set_ylabel("across the beam (mm)")
-ax.set_title(f"(a) Beam {example + 1} and the OAR, side view")
+ax.set_title(f"(a) Beam {beam_ids[example]} and the OAR, side view")
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3, fontsize=7.5)
 
 # (b) Beam's eye view of the same beam: the overlap of the two discs, each point weighted by its chord.
@@ -75,7 +76,7 @@ fig.colorbar(shade, ax=ax, label=r"length of OAR crossed, $2\sqrt{R^2-\rho^2}$ (
 ax.set_aspect("equal")
 ax.set_xlabel("mm")
 ax.set_ylabel("mm")
-ax.set_title(f"(b) Looking down beam {example + 1}: $V$ = {V[example]:.0f} mm$^3$")
+ax.set_title(f"(b) Looking down beam {beam_ids[example]}: $V$ = {V[example]:.0f} mm$^3$")
 ax.legend(loc="lower left", fontsize=7.5)
 
 # (c) V depends only on h: the curve, and the 201 beams on it.
@@ -91,25 +92,25 @@ ax.set_ylabel("intersection volume $V$ (mm$^3$)")
 ax.set_title("(c) Intersection volume of each beam")
 ax.legend(loc="upper right", fontsize=7.5)
 
-# (d) Where the beams come from: azimuth around, polar angle outward, colored by V.
+# (d) Where the beams come from: longitude around, polar angle outward, colored by V.
 ax = fig.add_subplot(2, 2, 4, projection="polar")
 axes[1, 1].remove()
-theta = np.radians(azimuth_deg)
-ax.scatter(theta[V == 0], polar_deg[V == 0], color=style.SAFE_COLOR, s=14, label="misses the OAR")
-dots = ax.scatter(theta[V > 0], polar_deg[V > 0], c=V[V > 0], s=16, label="crosses the OAR",
+phi = np.radians(longitude_deg)
+ax.scatter(phi[V == 0], polar_deg[V == 0], color=style.SAFE_COLOR, s=14, label="misses the OAR")
+dots = ax.scatter(phi[V > 0], polar_deg[V > 0], c=V[V > 0], s=16, label="crosses the OAR",
                   cmap=LinearSegmentedColormap.from_list("unsafe", [style.UNSAFE_LIGHT, style.UNSAFE_DARK]))
 to_oar = config.OAR_CENTER_mm - config.ISOCENTER_mm
 ax.plot(np.arctan2(to_oar[1], to_oar[0]), np.degrees(np.arccos(to_oar[2] / np.linalg.norm(to_oar))), "*",
         color=style.OAR_COLOR, markersize=14, label="direction of the OAR from the isocenter")
 ax.set_rlim(40, 90)
 ax.set_rticks([54, 61.5, 69, 76.5, 84])
-ax.set_yticklabels(["54°", "61.5°", "69°", "76.5°", "84°"])
+ax.set_yticklabels(["E 54°", "D 61.5°", "C 69°", "B 76.5°", "A 84°"])
 ax.set_rlabel_position(250)
 ax.tick_params(labelsize=7)
 for ring_label in ax.get_yticklabels():
     ring_label.set_bbox(dict(facecolor="white", edgecolor="none", alpha=0.8, pad=1))
 fig.colorbar(dots, ax=ax, pad=0.12, label="$V$ (mm$^3$)")
-ax.set_title("(d) Source directions: azimuth around, polar angle outward", pad=14)
+ax.set_title("(d) Source directions: longitude around, polar angle outward", pad=14)
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=7.5)
 fig.tight_layout()
 style.save_figure(fig, "task7_beam_safety")

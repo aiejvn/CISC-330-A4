@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from checks import CheckList
 import config
-from beams import beam_directions, source_positions, skin_entry_points
+from beams import load_beams, beam_directions, source_positions, skin_entry_points
 
 DOWN, ALONG_X = [0.0, 0.0, -1.0], [1.0, 0.0, 0.0]
 TEST_LINES = [
@@ -41,7 +41,8 @@ checks.check_true("line starting inside the head: no entry point", np.all(np.isn
 
 checks.write()
 checks.write("All 201 beams")
-u = beam_directions()[0]
+_, polar_deg, longitude_deg = load_beams()
+u = beam_directions(polar_deg, longitude_deg)
 E, t1 = skin_entry_points(source_positions(u), u)
 a, b, c = config.HEAD_SEMI_AXES_mm
 on_surface = (E[:, 0] / a) ** 2 + (E[:, 1] / b) ** 2 + (E[:, 2] / c) ** 2 - 1

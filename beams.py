@@ -2,36 +2,41 @@
 beams.py - Task 5: the unit direction of each pencil beam's central line, and Task 6: the skin
 entry point of each beam.
 
+The beams come from the assignment's Excel file of the 201 Gamma Knife beam directions. Each beam has
+an ID (ring letter A to E and slot number), and its source has a polar angle theta (from +z) and a
+longitude phi (from +x toward +y). The source sits at
+    S = isocenter + 401 mm (sin theta cos phi, sin theta sin phi, cos theta),
+and its beam travels from S toward the isocenter, along u = -(sin theta cos phi, sin theta sin phi, cos theta).
 The MRI and Gamma Knife frames coincide during planning, so these are also in F_MRI.
-A source at polar angle phi (from +z) and azimuth theta (from +x toward +y) sits at
-    S = isocenter + 401 mm (sin phi cos theta, sin phi sin theta, cos phi),
-and its beam travels from S toward the isocenter, along u = -(sin phi cos theta, sin phi sin theta, cos phi).
-Beams are numbered ring by ring (54 deg ring first), and by azimuth within a ring.
 
 AI use: written with help from Claude (Anthropic), Dec 2026; reviewed and tested by the group.
 """
 import numpy as np
+import openpyxl
 import config
 from geometry import line_ellipsoid_intersection
 
 
-def beam_directions(rings=config.BEAM_RINGS):
+def load_beams(path=config.BEAM_FILE):
     """
-    Unit direction u of every beam's central line, pointing inward from the source to the isocenter.
-    Returns u (N, 3), polar_deg (N,) and azimuth_deg (N,).
+    The 201 beams of the Excel file, in the file's order (A01 to E35).
+    Returns the beam IDs, the source polar angles theta (deg) and the source longitudes phi (deg).
     """
-    u, polar_deg, azimuth_deg = [], [], []
-    for ring in rings:
-        n_places = round(360 / ring["step_deg"])
-        for k in range(n_places):
-            azimuth = ring["first_deg"] + k * ring["step_deg"]
-            if np.any(np.isclose(azimuth, ring["empty_deg"])):
-                continue
-            phi, theta = np.radians(ring["polar_deg"]), np.radians(azimuth)
-            u.append(-np.array([np.sin(phi) * np.cos(theta), np.sin(phi) * np.sin(theta), np.cos(phi)]))
-            polar_deg.append(ring["polar_deg"])
-            azimuth_deg.append(azimuth)
-    return np.array(u), np.array(polar_deg), np.array(azimuth_deg)
+    rows = list(openpyxl.load_workbook(path, data_only=True)["Beam angles"].iter_rows(values_only=True))
+    header_row = next(i for i, row in enumerate(rows) if row[0] == "Beam ID")
+    header = rows[header_row]
+    polar_column, longitude_column = header.index("Source polar θ (°)"), header.index("Source lon φ (°)")
+    beams = [row for row in rows[header_row + 1:] if row[0]]
+    beam_ids = [row[0] for row in beams]
+    polar_deg = np.array([row[polar_column] for row in beams], dtype=float)
+    longitude_deg = np.array([row[longitude_column] for row in beams], dtype=float)
+    return beam_ids, polar_deg, longitude_deg
+
+
+def beam_directions(polar_deg, longitude_deg):
+    """Unit direction u (N, 3) of each beam's central line, pointing inward from the source to the isocenter."""
+    theta, phi = np.radians(polar_deg), np.radians(longitude_deg)
+    return -np.stack([np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta)], axis=1)
 
 
 def source_positions(u, isocenter=config.ISOCENTER_mm, distance_mm=config.SOURCE_DISTANCE_mm):

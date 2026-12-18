@@ -13,7 +13,7 @@ import plot_style as style
 from dose_tables import rdf_table
 
 radii, values = rdf_table()
-lines = [f"Task 4: RDF lookup table, {config.RDF_TABLE_STEP_mm} mm spacing, {len(radii)} entries",
+lines = [f"Task 4: RDF lookup table of the {2 * config.BEAM_RADIUS_mm:g} mm beam, {config.RDF_TABLE_STEP_mm} mm spacing, {len(radii)} entries",
          "radial distance (mm)   RDF"]
 lines += [f"{radius:10.1f}       {value:.4f}" for radius, value in zip(radii, values)]
 os.makedirs(config.OUTPUT_DIR, exist_ok=True)

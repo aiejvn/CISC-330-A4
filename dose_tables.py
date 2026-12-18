@@ -35,9 +35,13 @@ def daf_table(step_mm=config.DAF_TABLE_STEP_mm):
     return make_table(config.DAF_POINTS, step_mm)
 
 
-def rdf_table(step_mm=config.RDF_TABLE_STEP_mm):
-    """RDF lookup table over radial distances from 0 to 22.5 mm."""
-    return make_table(config.RDF_POINTS, step_mm)
+def rdf_table(step_mm=config.RDF_TABLE_STEP_mm, beam_radius_mm=config.BEAM_RADIUS_mm):
+    """
+    RDF lookup table of a beam with the given radius, from 0 to the end of the RDF.
+    The assignment's graph is for a 15 mm beam radius, so it is stretched along r by beam_radius_mm / 15 mm.
+    """
+    stretch = beam_radius_mm / config.RDF_GRAPH_BEAM_RADIUS_mm
+    return make_table([(radius * stretch, value) for radius, value in config.RDF_POINTS], step_mm)
 
 
 def lookup(table, x_mm):

@@ -8,6 +8,8 @@ AI use: written with help from Claude (Anthropic), Dec 2026; reviewed and tested
 import os
 import numpy as np
 
+CODE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 # ---- Fiducial box (Task 1), in the Gamma Knife frame F_GK ----------------------------------
 # Each N-shaped localizer is two vertical rods joined by a diagonal rod. The diagonal's START and
 # END are from the assignment's table, and the vertical rods stand at those two ends.
@@ -46,26 +48,22 @@ D100_Gy = 40.0                     # prescribed dose to the tumor (used from Tas
 # we continue it to 0 at 220 mm, deeper than any point in the head (at most 2b = 200 mm).
 DAF_POINTS = [(0.0, 0.5), (20.0, 1.0), (120.0, 0.5), (220.0, 0.0)]
 # RDF as (radial distance, RDF) corner points from the RDF graph of the assignment: 1 out to 7.5 mm,
-# 0.5 at 15 mm, 0 from 22.5 mm.
+# 0.5 at 15 mm, 0 from 22.5 mm. The graph drops to half at 15 mm, the radius of a 30 mm beam. For
+# another beam diameter we stretch the graph along r by (beam radius) / (15 mm).
 RDF_POINTS = [(0.0, 1.0), (7.5, 1.0), (15.0, 0.5), (22.5, 0.0)]
-# Table spacing: 1 mm as in the assignment, 0.5 mm for RDF so its corners at 7.5 and 22.5 mm are table entries.
+RDF_GRAPH_BEAM_RADIUS_mm = 15.0
+# Table spacing: 1 mm as in the assignment, 0.5 mm for RDF so its corners are table entries, also for
+# a stretched graph when the beam radius is a whole number of mm.
 DAF_TABLE_STEP_mm = 1.0
 RDF_TABLE_STEP_mm = 0.5
 
 # ---- Beams (Tasks 5 to 7) ------------------------------------------------------------------
-# The five rings of sources, from the 3D scene attached to the assignment (the assignment text gives no
-# numbers): polar angle from +z, azimuth step, first azimuth, and azimuths left empty.
-# 35 + 39 + 39 + 44 + 44 = 201 beams.
-BEAM_RINGS = [
-    {"polar_deg": 54.0, "step_deg": 10.0, "first_deg": 0.0, "empty_deg": [220.0]},
-    {"polar_deg": 61.5, "step_deg": 9.0, "first_deg": 3.5, "empty_deg": [210.5]},
-    {"polar_deg": 69.0, "step_deg": 9.0, "first_deg": 0.0, "empty_deg": [216.0]},
-    {"polar_deg": 76.5, "step_deg": 8.0, "first_deg": 2.0, "empty_deg": [218.0]},
-    {"polar_deg": 84.0, "step_deg": 7.5, "first_deg": 3.75, "empty_deg": [41.25, 138.75, 221.25, 318.75]},
-]
-SOURCE_DISTANCE_mm = 401.0         # from every source to the isocenter (3D scene)
-# Radius of the beam cylinder for beam safety. The beam size is our design: we start with 15 mm, the
-# beam's edge where the RDF drops to half, and Task 14 picks the final size from the dose.
+# The Excel file of the 201 beam directions that came with the assignment: five rings, A to E, with
+# source polar angles of 84, 76.5, 69, 61.5 and 54 deg.
+BEAM_FILE = os.path.join(CODE_DIR, "data", "Gamma_Knife_201_Beam_Directions_Longitude_Latitude.xlsx")
+SOURCE_DISTANCE_mm = 401.0         # from every source to the isocenter (source coordinates in the Excel file)
+# Beam radius. The beam diameter starts from the anatomy, the PTV diameter of 30 mm, and Task 14 adjusts
+# it in 2 mm steps to meet the dose goals.
 BEAM_RADIUS_mm = 15.0
 
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
+OUTPUT_DIR = os.path.join(CODE_DIR, "outputs")

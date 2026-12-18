@@ -1,4 +1,4 @@
-Task 4: RDF lookup table, 0.5 mm spacing, 46 entries
+Task 4: RDF lookup table of the 30 mm beam, 0.5 mm spacing, 46 entries
 radial distance (mm)   RDF
        0.0       1.0000
        0.5       1.0000

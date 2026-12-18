@@ -8,14 +8,14 @@ Intersection volume
   h = 30 and h = 37, r_b = 15: no overlap        predicted [0, 0]                     computed [0, 0]                     difference 0.0e+00 mm^3 (tol 0e+00)  PASS
 
 All 201 beams, r_b = 15 mm
-  h of the 54 deg ring beam at azimuth 0         predicted 10.105                     computed 10.105                     difference 4.0e-05 mm   (tol 1e-03)  PASS
-  beams with V > 0 vs beams with h < 30 mm       predicted 83                         computed 83                         difference 0.0e+00      (tol 0e+00)  PASS
+  h of beam E08, 54 deg ring at longitude 0      predicted 10.105                     computed 10.105                     difference 4.0e-05 mm   (tol 1e-03)  PASS
+  beams with V > 0 vs beams with h < 30 mm       predicted 79                         computed 79                         difference 0.0e+00      (tol 0e+00)  PASS
   V never decreases along the ranking            PASS
   among beams with V = 0, h never increases      PASS
   the ranking is the beams sorted by h, largest first PASS
 
 Beam mask
-  beams on in the first plan                     predicted 118                        computed 118                        difference 0.0e+00      (tol 0e+00)  PASS
+  beams on in the first plan                     predicted 122                        computed 122                        difference 0.0e+00      (tol 0e+00)  PASS
   k = 3 turns on the next three beams of the ranking PASS
   k = 500: every beam on                         predicted 201                        computed 201                        difference 0.0e+00      (tol 0e+00)  PASS
 

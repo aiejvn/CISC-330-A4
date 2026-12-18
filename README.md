@@ -5,7 +5,8 @@ Task 4 (RDF table), Task 5 (beam directions), Task 6 (skin entry points) and Tas
 
 ## Running the code
 
-Needs Python 3 with numpy and matplotlib (`python3 -m pip install numpy matplotlib`).
+Needs Python 3 with numpy, matplotlib and openpyxl (`python3 -m pip install numpy matplotlib openpyxl`).
+openpyxl reads the Excel file of beam directions.
 Run everything from inside this folder:
 
 ```
@@ -29,11 +30,12 @@ printouts, tables and figures are saved in `outputs/`.
 
 | File | Contents |
 |---|---|
-| `config.py` | shared constants: fiducial box, fiducials, PTV, OAR, head, dose values, DAF and RDF corner points, beam rings, beam radius |
+| `config.py` | shared constants: fiducial box, fiducials, PTV, OAR, head, dose values, DAF and RDF corner points, beam file, beam radius |
+| `data/Gamma_Knife_201_Beam_Directions_Longitude_Latitude.xlsx` | the 201 beam directions from the assignment |
 | `geometry.py` | vectors, 4x4 transformations, frame from three points, distance of a point from a line, line and ellipsoid |
 | `registration.py` | Task 1: `gk_to_mri_transform`, `diagonal_point_gk`, `distances_from_rods` |
 | `dose_tables.py` | Tasks 2 to 4: `effective_dose_rate`, `daf_table`, `rdf_table`, `lookup` |
-| `beams.py` | Tasks 5 and 6: `beam_directions`, `source_positions`, `skin_entry_points` |
+| `beams.py` | Tasks 5 and 6: `load_beams`, `beam_directions`, `source_positions`, `skin_entry_points` |
 | `beam_safety.py` | Task 7: `intersection_volume`, `beam_safety`, `safety_ranking`, `initial_beam_mask`, `unblock_least_unsafe` |
 | `plot_style.py` | colors and settings shared by all figures |
 | `run_task1_transform.py` to `run_task7_beam_safety.py` | make the tables and figures of Tasks 1 to 7 |
@@ -49,30 +51,37 @@ printouts, tables and figures are saved in `outputs/`.
   coincide, as the assignment sets up.
 - `F_a_from_b` is the 4x4 transformation from frame b to frame a, so `p_mri = F_mri_from_gk p_gk`.
   Points get the whole transformation, directions only its rotation.
-- Beams are arrays of 201, ring by ring (polar angle 54 deg first) and by azimuth within a ring.
-  Beam number = array index + 1. `u` points from the source toward the isocenter.
+- Beams are arrays of 201 in the order of the Excel file, with its beam IDs (A01 to E35: ring A at
+  84 deg to ring E at 54 deg). `u` points from the source toward the isocenter.
 - A beam mask is an array of 201 booleans: True = beam on, False = blocked.
-- Values not given in the assignment, all in `config.py`: the ring angles (from the attached 3D
-  scene), the Co-60 half-life of 5.27 years (course slides), DAF past 170 mm, where the DAF graph of
-  the assignment ends (the same straight line, 0 at 220 mm), and the starting beam radius of 15 mm
-  for beam safety (where RDF = 0.5). Task 14 picks the final beam size.
+- Values not given in the assignment text, all in `config.py`: the Co-60 half-life of 5.27 years
+  (course slides) and DAF past 170 mm, where the DAF graph of the assignment ends (the same straight
+  line, 0 at 220 mm).
+- Beam size: the beam diameter starts at 30 mm, the PTV diameter, so `BEAM_RADIUS_mm = 15`. Task 14
+  adjusts it in 2 mm steps. The RDF graph of the assignment is for the 30 mm beam, and `rdf_table`
+  stretches it along r for another beam radius.
 
 ## Using Tasks 2 to 7 in Tasks 8 to 14
 
 ```python
 import config
 from dose_tables import effective_dose_rate, daf_table, rdf_table, lookup
-from beams import beam_directions, source_positions, skin_entry_points
+from beams import load_beams, beam_directions, source_positions, skin_entry_points
 from beam_safety import beam_safety, safety_ranking, initial_beam_mask, unblock_least_unsafe
 
 D0 = effective_dose_rate(config.D0_NOM_Gy_per_min, config.SERVICE_TIME_years, config.CO60_HALF_LIFE_years)
 DAF, RDF = daf_table(), rdf_table()
-u, polar_deg, azimuth_deg = beam_directions()           # (201, 3), (201,), (201,)
+beam_ids, polar_deg, longitude_deg = load_beams()       # "A01" to "E35", source angles in deg
+u = beam_directions(polar_deg, longitude_deg)           # (201, 3)
 E, t1 = skin_entry_points(source_positions(u), u)       # skin entry point of every beam, (201, 3)
 h, V = beam_safety(u)                                   # OAR distance and intersection volume of every beam
 ranking = safety_ranking(h, V)                          # beam indices, safest first
 mask = initial_beam_mask(V)                             # the first plan
 mask = unblock_least_unsafe(V, ranking, k)              # the first plan plus the k least unsafe beams
+
+# Another beam diameter, for example 28 mm: both the blocked beams and the RDF change.
+h, V = beam_safety(u, r_beam_mm=14.0)
+RDF = rdf_table(beam_radius_mm=14.0)
 
 DAF_value = lookup(DAF, depth_mm)                       # both take one number or an array,
 RDF_value = lookup(RDF, r_mm)                           # and give 0 outside the table
