@@ -1,0 +1,14 @@
+Task 13: treatment constraints for the initial plan
+
+Grid spacing = 1 mm, 122 active beams
+T_rad = D100 / min PTV dose rate = 40 / 0.391053 = 102.288 min
+
+PTV coverage (14147 points): min = 40.00 Gy, max = 77.12 Gy, mean = 64.12 Gy
+  coldest point at [-35.  62. -14.] mm (15.0 mm from the PTV center)
+  100.0% of the PTV receives >= 40 Gy: PASS
+
+Dose fall-off (shell r = 35 mm, 15394 points): hottest 19.54 Gy at [-51.5  34.5  10.7] mm, limit 20 Gy: PASS
+  highest dose vs distance outside the PTV surface (mm : Gy): 0:62.0, 5:47.9, 10:34.3, 15:25.3, 20:19.5, 25:15.8, 30:13.1, 35:11.1
+
+OAR sparing (14147 grid + 2828 surface points): hottest 8.30 Gy at [-10.8  53.8  10.3] mm (7.7 mm from the PTV surface), limit 16 Gy: PASS
+  OAR grid: mean = 0.24 Gy, 7.7% of the volume >= 1 Gy

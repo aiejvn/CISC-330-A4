@@ -1,0 +1,12 @@
+Task 12: 3D dose computation design and convergence test
+Initial plan: 122 active beams, 79 blocked
+Evaluation regions: PTV sphere (r=15 mm), OAR sphere (r=15 mm), 20 mm fall-off shell (r=35 mm)
+
+ Spacing |  N_PTV |  N_OAR | N_Shell | Time(s) | PTV min* | OAR max* | Shell max*
+--------------------------------------------------------------------------------
+  4.0 mm |    217 |    217 |     963 |   0.018 |    40.00 |     3.88 |      17.36
+  2.0 mm |   1736 |   1736 |    3849 |   0.116 |    40.00 |     6.36 |      18.99
+  1.0 mm |  14147 |  14147 |   15394 |   0.717 |    40.00 |     7.97 |      19.54
+
+*Scaled to PTV min = 40.00 Gy (Gy) to compare convergence across voxel spacings.
+Recommended workflow: 4 mm for debugging, 2 mm during Task 14 planning, 1 mm for final reporting.
