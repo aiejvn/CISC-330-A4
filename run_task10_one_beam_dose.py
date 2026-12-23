@@ -10,8 +10,8 @@ from dose import point_dose_one_beam, beam_depth_from_skin
 D0 = effective_dose_rate(config.D0_NOM_Gy_per_min, config.SERVICE_TIME_years, config.CO60_HALF_LIFE_years)
 DAF, RDF = daf_table(), rdf_table()
 
-beam_ids, polar_deg, lonitude_deg = load_beams()
-u = beam_directions(polar_deg, lonitude_deg)
+beam_ids, polar_deg, longitude_deg = load_beams()
+u = beam_directions(polar_deg, longitude_deg)
 S = source_positions(u)
 E, _ = skin_entry_points(S, u)
 iso = config.ISOCENTER_mm
@@ -33,7 +33,7 @@ cases = [
 ]
 
 lines = [
-    f"Task 10: point dose from beam 1 (D0 = {D0:.7f} Gy/min, T_rad = {T_rad} min)",
+    f"Task 10: point dose from beam A01 (D0 = {D0:.7f} Gy/min, T_rad = {T_rad} min)",
     f"Depth at isocenter = {d_iso:.3f} mm, DAF(d_iso) = {daf_iso:.5f}",
     "",
 ]

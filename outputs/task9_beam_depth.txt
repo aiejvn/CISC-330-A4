@@ -1,0 +1,9 @@
+Task 9: beam depth from skin for beam A01 (84 deg ring, longitude 273.75 deg)
+
+Skin entry E = [-19.86, -94.704, 16.295] mm
+
+  At skin entry point E               expected =   0.000 mm   computed =   0.000 mm
+  50 mm inside along beam             expected =  50.000 mm   computed =  50.000 mm
+  20 mm outside before skin           expected = -20.000 mm   computed = -20.000 mm
+  50 mm inside + 10 mm off-axis       expected =  50.000 mm   computed =  50.000 mm
+  At isocenter                        expected = 155.890 mm   computed = 155.890 mm

@@ -45,8 +45,8 @@ def sample_sphere_shell(center, radius, spacing_mm):
 # Precompute geometry and dose tables once (reused across all resolutions)
 D0 = effective_dose_rate(config.D0_NOM_Gy_per_min, config.SERVICE_TIME_years, config.CO60_HALF_LIFE_years)
 DAF, RDF = daf_table(), rdf_table()
-beam_ids, polar_deg, lonitude_deg = load_beams()
-u = beam_directions(polar_deg, lonitude_deg)
+beam_ids, polar_deg, longitude_deg = load_beams()
+u = beam_directions(polar_deg, longitude_deg)
 S = source_positions(u)
 E, _ = skin_entry_points(S, u)
 h, V = beam_safety(u)
@@ -63,14 +63,17 @@ lines = [
     f"20 mm fall-off shell (r={falloff_radius:g} mm)",
     "",
     f"{'Spacing':>8s} | {'N_PTV':>6s} | {'N_OAR':>6s} | {'N_Shell':>7s} | "
-    f"{'Time(s)':>7s} | {'PTV min*':>8s} | {'OAR max*':>8s} | {'Shell max*':>10s}",
+    f"{'Time(s)':>7s} | {'T_rad*':>8s} | {'OAR max*':>8s} | {'Shell max*':>10s}",
     "-" * 80,
 ]
 
 for sp in spacings:
     t0 = time.perf_counter()
-    ptv_pts = sample_sphere_points(config.PTV_CENTER_mm, config.PTV_RADIUS_mm, sp)
-    oar_pts = sample_sphere_points(config.OAR_CENTER_mm, config.OAR_RADIUS_mm, sp)
+    # grid plus surface points: the coldest PTV point and the hottest OAR point lie on the surfaces
+    ptv_pts = np.vstack([sample_sphere_points(config.PTV_CENTER_mm, config.PTV_RADIUS_mm, sp),
+                         sample_sphere_shell(config.PTV_CENTER_mm, config.PTV_RADIUS_mm, sp)])
+    oar_pts = np.vstack([sample_sphere_points(config.OAR_CENTER_mm, config.OAR_RADIUS_mm, sp),
+                         sample_sphere_shell(config.OAR_CENTER_mm, config.OAR_RADIUS_mm, sp)])
     shell_pts = sample_sphere_shell(config.PTV_CENTER_mm, falloff_radius, sp)
 
     # Dose rates (Gy/min) using T_rad = 1.0 min
@@ -81,19 +84,18 @@ for sp in spacings:
 
     # Scale so PTV min hits 40 Gy for direct comparison of dose metrics
     T_scale = config.D100_Gy / np.min(ptv_rate)
-    ptv_min = float(np.min(ptv_rate) * T_scale)
     oar_max = float(np.max(oar_rate) * T_scale)
     shell_max = float(np.max(shell_rate) * T_scale)
 
     lines.append(
         f"{sp:5.1f} mm | {len(ptv_pts):6d} | {len(oar_pts):6d} | {len(shell_pts):7d} | "
-        f"{elapsed:7.3f} | {ptv_min:8.2f} | {oar_max:8.2f} | {shell_max:10.2f}"
+        f"{elapsed:7.3f} | {T_scale:8.2f} | {oar_max:8.2f} | {shell_max:10.2f}"
     )
 
 lines += [
     "",
-    "*Scaled to PTV min = 40.00 Gy (Gy) to compare convergence across voxel spacings.",
-    "Recommended workflow: 4 mm for debugging, 2 mm during Task 14 planning, 1 mm for final reporting.",
+    "*T_rad (min) gives the coldest PTV point 40 Gy, and the OAR and shell maxima (Gy) are for that T_rad.",
+    "4 mm for debugging, 1 mm for planning and reporting in Tasks 13 and 14.",
 ]
 
 os.makedirs(config.OUTPUT_DIR, exist_ok=True)
@@ -116,12 +118,12 @@ a, b, c = config.HEAD_SEMI_AXES_mm
 hx = config.HEAD_CENTER_mm[0] + a * np.outer(np.cos(u_ang), np.sin(v_ang))
 hy = config.HEAD_CENTER_mm[1] + b * np.outer(np.sin(u_ang), np.sin(v_ang))
 hz = config.HEAD_CENTER_mm[2] + c * np.outer(np.ones_like(u_ang), np.cos(v_ang))
-ax.plot_wireframe(hx, hy, hz, color="lightgray", alpha=0.45, linewidth=0.5, label="Head ellipsoid")
+ax.plot_wireframe(hx, hy, hz, color=style.HEAD_COLOR, alpha=0.45, linewidth=0.5, label="Head ellipsoid")
 
 
-ax.scatter(*shell_plot.T, s=8, alpha=0.45, color="#f29e4c", label="20 mm fall-off shell (r=35 mm)")
-ax.scatter(*oar_plot.T, s=10, alpha=0.55, color="#e05a47", label="OAR (r=15 mm)")
-ax.scatter(*ptv_plot.T, s=12, alpha=0.75, color="#3b82a6", label="PTV (r=15 mm)")
+ax.scatter(*shell_plot.T, s=8, alpha=0.45, color=style.BEAM_COLOR, label="20 mm fall-off shell (r=35 mm)")
+ax.scatter(*oar_plot.T, s=10, alpha=0.55, color=style.OAR_COLOR, label="OAR (r=15 mm)")
+ax.scatter(*ptv_plot.T, s=12, alpha=0.75, color=style.PTV_COLOR, label="PTV (r=15 mm)")
 
 ax.set_xlabel("x (mm)")
 ax.set_ylabel("y (mm)")

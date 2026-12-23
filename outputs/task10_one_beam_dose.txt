@@ -1,0 +1,8 @@
+Task 10: point dose from beam A01 (D0 = 0.0075866 Gy/min, T_rad = 10.0 min)
+Depth at isocenter = 155.890 mm, DAF(d_iso) = 0.32055
+
+  Isocenter (active)                  expected = 0.024319 Gy   computed = 0.024319 Gy
+  Isocenter (blocked)                 expected = 0.000000 Gy   computed = 0.000000 Gy
+  15 mm off-axis at iso (RDF=0.5)     expected = 0.012159 Gy   computed = 0.012159 Gy
+  25 mm off-axis at iso (RDF=0.0)     expected = 0.000000 Gy   computed = 0.000000 Gy
+  At 20 mm depth on axis (DAF=1.0)    expected = 0.075866 Gy   computed = 0.075866 Gy

@@ -1,0 +1,9 @@
+Task 8: radial distance from beam A01 (84 deg ring, longitude 273.75 deg)
+
+Beam A01 unit direction u = [-0.065045, 0.992393, -0.104528]
+
+  Isocenter (on axis)                      expected =  0.000 mm   computed =  0.000 mm
+  Source position (on axis)                expected =  0.000 mm   computed =  0.000 mm
+  10 mm orthogonal offset                  expected = 10.000 mm   computed = 10.000 mm
+  15 mm orthogonal offset (RDF=0.5)        expected = 15.000 mm   computed = 15.000 mm
+  Oblique point (+20 along u, +10 perp)    expected = 10.000 mm   computed = 10.000 mm

@@ -11,8 +11,8 @@ from dose import point_dose_one_beam, point_dose_all_beams
 D0 = effective_dose_rate(config.D0_NOM_Gy_per_min, config.SERVICE_TIME_years, config.CO60_HALF_LIFE_years)
 DAF, RDF = daf_table(), rdf_table()
 
-beam_ids, polar_deg, lonitude_deg = load_beams()
-u = beam_directions(polar_deg, lonitude_deg)
+beam_ids, polar_deg, longitude_deg = load_beams()
+u = beam_directions(polar_deg, longitude_deg)
 S = source_positions(u)
 E, _ = skin_entry_points(S, u)
 h, V = beam_safety(u)
@@ -27,14 +27,14 @@ mask_1[0] = True
 d1_all = point_dose_all_beams(iso, S, E, u, mask_1, D0, T_rad, DAF, RDF)
 d1_one = point_dose_one_beam(iso, S[0], E[0], u[0], D0, T_rad, DAF, RDF, active=True)
 
-# 2 active beams (beam 0 and beam 10)
+# 2 active beams (A01 and A11)
 mask_2 = np.zeros(len(u), dtype=bool)
 mask_2[[0, 10]] = True
 d2_all = point_dose_all_beams(iso, S, E, u, mask_2, D0, T_rad, DAF, RDF)
 d2_sum = (point_dose_one_beam(iso, S[0], E[0], u[0], D0, T_rad, DAF, RDF, active=True)
           + point_dose_one_beam(iso, S[10], E[10], u[10], D0, T_rad, DAF, RDF, active=True))
 
-# Initial plan (118 active beams)
+# Initial plan (122 beams on)
 dose_rate_iso_init = point_dose_all_beams(iso, S, E, u, mask_init, D0, T_rad, DAF, RDF)
 T_est = config.D100_Gy / dose_rate_iso_init
 

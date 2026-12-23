@@ -1,0 +1,7 @@
+Task 11: point dose from all active beams at isocenter (T_rad = 1.0 min)
+
+  1 beam active:   sum = 0.0024319 Gy   single = 0.0024319 Gy
+  2 beams active:  sum = 0.0070796 Gy   manual = 0.0070796 Gy
+  Initial mask (122 beams on, 79 blocked):
+    dose rate at isocenter = 0.738215 Gy/min
+    approx time for 40.0 Gy at isocenter = 54.18 min

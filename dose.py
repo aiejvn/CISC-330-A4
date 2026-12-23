@@ -9,7 +9,7 @@ from geometry import distance_point_from_line
 from dose_tables import lookup
 
 def radial_distance_from_beam(point, source, u):
-    """ Shortest (peripendicular) distance r (mm) from point(s) to the beam centerline(s) passing through source(s) with unit direction(s) u. """
+    """ Shortest (perpendicular) distance r (mm) from point(s) to the beam centerline(s) passing through source(s) with unit direction(s) u. """
 
     return distance_point_from_line(point, source, u)
 
@@ -37,7 +37,7 @@ def point_dose_one_beam(point, source, entry_point, u, D0, T_rad, daf_tbl, rdf_t
     return float(T_rad * D0 * daf_val * rdf_val)
 
 def point_dose_all_beams(points, sources, entry_points, u, beam_mask, D0, T_rad, daf_tbl, rdf_tbl):
-    """ Total dose (Gy) at on epoint (3,) or many points (N,3) form all active beams where beam_mask is True"""
+    """ Total dose (Gy) at one point (3,) or many points (N,3) from all active beams where beam_mask is True"""
 
     mask = np.asarray(beam_mask, dtype=bool)
     P = np.atleast_2d(np.asarray(points, dtype=float)) # (N,3)
