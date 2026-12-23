@@ -13,7 +13,7 @@ Case 1: pure translation, slice at z_GK = 10 mm
       predicted [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
       computed  [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
   translation part of F_MRI<-GK                  predicted [0, 0, -10]                computed [0, 0, -10]                difference 1.4e-14 mm   (tol 1e-09)  PASS
-  largest fiducial distance from its rod         predicted 0                          computed 0                          difference 3.8e-14 mm   (tol 1e-09)  PASS
+  largest fiducial distance from its rod         predicted 0                          computed 0                          difference 4.3e-14 mm   (tol 1e-09)  PASS
 
 Case 2: pure rotation, the assignment's table (10 deg about +X)
   on paper: Anterior: d12 = 60 - (-20.28) = 80.28, d23 = 39.72, t2 = 169.706 x 80.28 / 120 = 113.533,

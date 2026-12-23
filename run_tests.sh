@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs all tests and the Task 1 to 7, 13 and 14 outputs (about a minute):   bash run_tests.sh
+# Runs all tests and the Task 1 to 7, 13 and 14 outputs (about two minutes):   bash run_tests.sh
 # AI use: written with help from Claude (Anthropic), Dec 2026; reviewed and tested by the group.
 cd "$(dirname "$0")"
 export PYTHONDONTWRITEBYTECODE=1      # keeps __pycache__ folders out of the code folder

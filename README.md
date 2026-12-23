@@ -1,7 +1,8 @@
 # CISC/CMPE 330 Assignment 4: Gamma Knife Radiosurgery Treatment Planning
 
 Code for Task 1 (Gamma Knife to MRI transform), Task 2 (effective dose rate), Task 3 (DAF table),
-Task 4 (RDF table), Task 5 (beam directions), Task 6 (skin entry points) and Task 7 (beam safety).
+Task 4 (RDF table), Task 5 (beam directions), Task 6 (skin entry points), Task 7 (beam safety),
+Task 13 (dose distribution checked against the three treatment goals) and Task 14 (iterative forward planning).
 
 ## Running the code
 
@@ -39,6 +40,10 @@ printouts, tables and figures are saved in `outputs/`.
 | `beam_safety.py` | Task 7: `intersection_volume`, `beam_safety`, `safety_ranking`, `initial_beam_mask`, `unblock_least_unsafe` |
 | `plot_style.py` | colors and settings shared by all figures |
 | `run_task1_transform.py` to `run_task7_beam_safety.py` | make the tables and figures of Tasks 1 to 7 |
+| `dose_figures.py` | Tasks 13 and 14: `ptv_coverage_figure`, `falloff_figure`, `oar_sparing_figure`, one figure per treatment goal for any plan (give it the plan's dose rate function and `T_rad`) |
+| `run_task13_visualizations.py` | Task 13: the first plan (30 mm, 122 beams on), `T_rad` set so the coldest PTV point gets 40 Gy, checked against the three goals |
+| `planning.py` | Task 14: forward planning with the five measures of the assignment, cheapest first: `T_rad`, blocking, multiple fractions, multiple isocenters, beam diameter (`forward_plan`, `Goals`, `make_shot`) |
+| `run_task14_forward_planning.py` | Task 14: forward planning from a failing baseline (34 mm first plan, `T_rad` = 95 min): time and blocking stall, the costly steps are tried in order, and step 5 (32 mm) repairs it |
 | `tests/checks.py` | the PASS/FAIL helper used by all tests |
 | `tests/test_utilities.py` | tests of `geometry.py` |
 | `tests/test_task1_transform.py` to `tests/test_task7_beam_safety.py` | tests of Tasks 1 to 7, with the cases worked out on paper |
@@ -97,5 +102,11 @@ takes many points or many directions at once.
 `task5_beam_directions.txt`, `task6_skin_entry.txt`, `task7_beam_safety.txt`) and the figures
 (`task1_fiducial_box.png`, `task3_daf.png`, `task4_rdf.png`, `task5_beams.png`, `task6_skin_entry.png`,
 `task7_beam_safety.png`).
+
+Task 13 saves `task13_visualizations.txt` and one figure per goal (`task13_ptv_coverage.png`,
+`task13_falloff.png`, `task13_oar_sparing.png`). Task 14 saves the log of every iteration
+(`task14_forward_planning.txt`), the evolution of the plan (`task14_evolution.png`) and the same three
+figures for the repaired 32 mm plan (`task14_ptv_coverage.png`, `task14_falloff.png`, `task14_oar_sparing.png`).
+Both import `run_task12_design.py` for its sampling functions, which reruns Task 12 first.
 
 AI use: written with help from Claude (Anthropic), Dec 2026; reviewed and tested by the group.

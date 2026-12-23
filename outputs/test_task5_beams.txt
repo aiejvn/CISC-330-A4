@@ -8,7 +8,7 @@ Task 5 test: beam directions
   beam E17: 54 deg ring, longitude 90            predicted [0, -0.809017, -0.587785]  computed [0, -0.809017, -0.587785]  difference 2.5e-07      (tol 1e-06)  PASS
   beam C09: 69 deg ring, longitude 0             predicted [-0.93358, 0, -0.358368]   computed [-0.93358, 0, -0.358368]   difference 4.3e-07      (tol 1e-06)  PASS
   same beam order in both sheets of the Excel file PASS
-  largest difference from u = -source / |source| predicted 0                          computed 0                          difference 1.1e-16      (tol 1e-12)  PASS
+  largest difference from u = -source / |source| predicted 0                          computed 0                          difference 2.2e-16      (tol 1e-12)  PASS
   largest | |u| - 1 |                            predicted 0                          computed 0                          difference 2.2e-16      (tol 1e-12)  PASS
   every beam comes from above (u_z < 0)          PASS
   largest | source distance - 401 mm |           predicted 0                          computed 0                          difference 5.7e-14 mm   (tol 1e-09)  PASS
