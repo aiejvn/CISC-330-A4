@@ -1,8 +1,9 @@
 # CISC/CMPE 330 Assignment 4: Gamma Knife Radiosurgery Treatment Planning
 
-Code for Task 1 (Gamma Knife to MRI transform), Task 2 (effective dose rate), Task 3 (DAF table),
-Task 4 (RDF table), Task 5 (beam directions), Task 6 (skin entry points), Task 7 (beam safety),
-Task 13 (dose distribution checked against the three treatment goals) and Task 14 (iterative forward planning).
+Code for Tasks 1 to 14: the Gamma Knife to MRI transform (Task 1), the effective dose rate and the DAF
+and RDF tables (Tasks 2 to 4), the beams, their skin entry points and their safety (Tasks 5 to 7), the
+dose at a point (Tasks 8 to 11), the dose computation design (Task 12), the dose of the first plan against
+the three treatment goals (Task 13) and the plan adjustment (Task 14).
 
 ## Running the code
 
@@ -11,7 +12,7 @@ openpyxl reads the Excel file of beam directions.
 Run everything from inside this folder:
 
 ```
-bash run_tests.sh                             # all tests and outputs
+bash run_tests.sh                             # all tests and outputs, about a minute
 ```
 
 or run one test or task on its own, for example:
@@ -24,8 +25,10 @@ python3 -B run_task7_beam_safety.py
 On Windows, run the scripts listed in `run_tests.sh` one at a time, with `python` instead of
 `python3`. `-B` stops Python from creating `__pycache__` folders.
 
-Each test prints its checks and ends with `ALL CHECKS PASSED` or `SOME CHECKS FAILED`. All
-printouts, tables and figures are saved in `outputs/`.
+The tests of Tasks 1 to 7 print their checks and end with `ALL CHECKS PASSED` or `SOME CHECKS FAILED`.
+The runners of Tasks 8 to 11 print their test cases with the expected and computed values. Tasks 13 and
+14 import `run_task12_design.py` for its sampling functions, so they rerun Task 12 first. All printouts,
+tables and figures are saved in `outputs/`.
 
 ## Files
 
@@ -38,12 +41,14 @@ printouts, tables and figures are saved in `outputs/`.
 | `dose_tables.py` | Tasks 2 to 4: `effective_dose_rate`, `daf_table`, `rdf_table`, `lookup` |
 | `beams.py` | Tasks 5 and 6: `load_beams`, `beam_directions`, `source_positions`, `skin_entry_points` |
 | `beam_safety.py` | Task 7: `intersection_volume`, `beam_safety`, `safety_ranking`, `initial_beam_mask`, `unblock_least_unsafe` |
+| `dose.py` | Tasks 8 to 11: `radial_distance_from_beam`, `beam_depth_from_skin`, `point_dose_one_beam`, `point_dose_all_beams` |
+| `dose_figures.py` | Tasks 13 and 14: one figure per treatment goal for any plan: `ptv_coverage_figure`, `falloff_figure`, `oar_sparing_figure` |
 | `plot_style.py` | colors and settings shared by all figures |
 | `run_task1_transform.py` to `run_task7_beam_safety.py` | make the tables and figures of Tasks 1 to 7 |
-| `dose_figures.py` | Tasks 13 and 14: `ptv_coverage_figure`, `falloff_figure`, `oar_sparing_figure`, one figure per treatment goal for any plan (give it the plan's dose rate function and `T_rad`) |
-| `run_task13_visualizations.py` | Task 13: the first plan (30 mm, 122 beams on), `T_rad` set so the coldest PTV point gets 40 Gy, checked against the three goals |
-| `planning.py` | Task 14: forward planning with the five measures of the assignment, cheapest first: `T_rad`, blocking, multiple fractions, multiple isocenters, beam diameter (`forward_plan`, `Goals`, `make_shot`) |
-| `run_task14_forward_planning.py` | Task 14: forward planning from a failing baseline (34 mm first plan, `T_rad` = 95 min): time and blocking stall, the costly steps are tried in order, and step 5 (32 mm) repairs it |
+| `run_task8_radial_distance.py` to `run_task11_all_beams_dose.py` | the test cases of Tasks 8 to 11 |
+| `run_task12_design.py` | Task 12: points in the PTV, the OAR and the shell 20 mm outside the PTV (`sample_sphere_points`, `sample_sphere_shell`), and the dose at three spacings |
+| `run_task13_visualizations.py` | Task 13: the dose of the first plan against the three treatment goals |
+| `run_task14_forward_planning.py` | Task 14: iterative forward planning and the final plan |
 | `tests/checks.py` | the PASS/FAIL helper used by all tests |
 | `tests/test_utilities.py` | tests of `geometry.py` |
 | `tests/test_task1_transform.py` to `tests/test_task7_beam_safety.py` | tests of Tasks 1 to 7, with the cases worked out on paper |
@@ -66,19 +71,21 @@ printouts, tables and figures are saved in `outputs/`.
   adjusts it in 2 mm steps. The RDF graph of the assignment is for the 30 mm beam, and `rdf_table`
   stretches it along r for another beam radius.
 
-## Using Tasks 2 to 7 in Tasks 8 to 14
+## Using the functions
 
 ```python
 import config
 from dose_tables import effective_dose_rate, daf_table, rdf_table, lookup
 from beams import load_beams, beam_directions, source_positions, skin_entry_points
 from beam_safety import beam_safety, safety_ranking, initial_beam_mask, unblock_least_unsafe
+from dose import point_dose_all_beams
 
 D0 = effective_dose_rate(config.D0_NOM_Gy_per_min, config.SERVICE_TIME_years, config.CO60_HALF_LIFE_years)
 DAF, RDF = daf_table(), rdf_table()
 beam_ids, polar_deg, longitude_deg = load_beams()       # "A01" to "E35", source angles in deg
 u = beam_directions(polar_deg, longitude_deg)           # (201, 3)
-E, t1 = skin_entry_points(source_positions(u), u)       # skin entry point of every beam, (201, 3)
+S = source_positions(u)                                 # source of every beam, (201, 3)
+E, t1 = skin_entry_points(S, u)                         # skin entry point of every beam, (201, 3)
 h, V = beam_safety(u)                                   # OAR distance and intersection volume of every beam
 ranking = safety_ranking(h, V)                          # beam indices, safest first
 mask = initial_beam_mask(V)                             # the first plan
@@ -90,6 +97,10 @@ RDF = rdf_table(beam_radius_mm=14.0)
 
 DAF_value = lookup(DAF, depth_mm)                       # both take one number or an array,
 RDF_value = lookup(RDF, r_mm)                           # and give 0 outside the table
+
+# Dose at many points, (N, 3), from all beams that are on. With T_rad = 1 min it is the dose rate in
+# Gy/min, and the dose for another irradiation time is T_rad times that.
+rate = point_dose_all_beams(points, S, E, u, mask, D0, 1.0, DAF, RDF)
 ```
 
 `geometry.distance_point_from_line(A, P, v)` is the point-to-line distance of the Math Primer. It
@@ -97,16 +108,7 @@ takes many points or many directions at once.
 
 ## Outputs
 
-`outputs/` holds the test printouts (`test_*.txt`), the tables and results of each task
-(`task1_transform.txt`, `task2_dose_rate.txt`, `task3_daf_table.txt`, `task4_rdf_table.txt`,
-`task5_beam_directions.txt`, `task6_skin_entry.txt`, `task7_beam_safety.txt`) and the figures
-(`task1_fiducial_box.png`, `task3_daf.png`, `task4_rdf.png`, `task5_beams.png`, `task6_skin_entry.png`,
-`task7_beam_safety.png`).
-
-Task 13 saves `task13_visualizations.txt` and one figure per goal (`task13_ptv_coverage.png`,
-`task13_falloff.png`, `task13_oar_sparing.png`). Task 14 saves the log of every iteration
-(`task14_forward_planning.txt`), the evolution of the plan (`task14_evolution.png`) and the same three
-figures for the repaired 32 mm plan (`task14_ptv_coverage.png`, `task14_falloff.png`, `task14_oar_sparing.png`).
-Both import `run_task12_design.py` for its sampling functions, which reruns Task 12 first.
+`outputs/` holds the test printouts (`test_*.txt`) and, for each task, its printout (`task<N>_*.txt`)
+and figures (`task<N>_*.png`), for example `task7_beam_safety.txt` and `task7_beam_safety.png`.
 
 AI use: written with help from Claude (Anthropic), Dec 2026; reviewed and tested by the group.
