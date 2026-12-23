@@ -25,8 +25,10 @@ lines = ["Task 7: beam safety, from the safest to the least safe beam",
          f"Beam radius r_b = {r_b:g} mm, OAR radius R = {R:g} mm. A beam crosses the OAR when h < r_b + R = {r_b + R:g} mm.",
          f"{np.sum(V == 0)} beams miss the OAR and are on in the first plan, {np.sum(V > 0)} cross it and are blocked.",
          "",
-         "Beams blocked in the first plan for other beam diameters (r_b = diameter / 2, blocked when h < r_b + R):"]
-lines += [f"  {diameter:2d} mm beam: {np.sum(h < diameter / 2 + R):3d} blocked" for diameter in range(20, 42, 2)]
+         "Beams blocked in the first plan for other beam diameters (r_b = diameter / 2, blocked when V > 0):"]
+for diameter in range(20, 42, 2):
+    V_diameter = beam_safety(u, r_beam_mm=diameter / 2)[1]
+    lines.append(f"  {diameter:2d} mm beam: {np.sum(~initial_beam_mask(V_diameter)):3d} blocked")
 lines += ["", "rank  beam  polar (deg)  longitude (deg)   h (mm)   V (mm^3)   first plan"]
 lines += [f"{rank + 1:4d}  {beam_ids[j]:>4s}  {polar_deg[j]:10.1f}  {longitude_deg[j]:14.2f}  {h[j]:7.2f}  {V[j]:9.1f}   "
           f"{'on' if mask[j] else 'blocked'}" for rank, j in enumerate(ranking)]

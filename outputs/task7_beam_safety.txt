@@ -2,18 +2,18 @@ Task 7: beam safety, from the safest to the least safe beam
 Beam radius r_b = 15 mm, OAR radius R = 15 mm. A beam crosses the OAR when h < r_b + R = 30 mm.
 122 beams miss the OAR and are on in the first plan, 79 cross it and are blocked.
 
-Beams blocked in the first plan for other beam diameters (r_b = diameter / 2, blocked when h < r_b + R):
+Beams blocked in the first plan for other beam diameters (r_b = diameter / 2, blocked when V > 0):
   20 mm beam:  51 blocked
-  22 mm beam:  57 blocked
+  22 mm beam:  55 blocked
   24 mm beam:  59 blocked
-  26 mm beam:  66 blocked
+  26 mm beam:  65 blocked
   28 mm beam:  73 blocked
   30 mm beam:  79 blocked
-  32 mm beam:  88 blocked
+  32 mm beam:  87 blocked
   34 mm beam:  98 blocked
-  36 mm beam: 105 blocked
+  36 mm beam: 104 blocked
   38 mm beam: 121 blocked
-  40 mm beam: 133 blocked
+  40 mm beam: 132 blocked
 
 rank  beam  polar (deg)  longitude (deg)   h (mm)   V (mm^3)   first plan
    1   E18        54.0          100.00    37.41        0.0   on
