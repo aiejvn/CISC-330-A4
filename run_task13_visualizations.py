@@ -11,7 +11,7 @@ import os
 import numpy as np
 import config
 from dose import point_dose_all_beams
-from run_task12_design import sample_sphere_points, S, E, u, mask_init, D0, DAF, RDF
+from run_task12_design import sample_sphere_points, sample_sphere_shell, S, E, u, mask_init, D0, DAF, RDF
 from dose_figures import ptv_coverage_figure, falloff_figure, oar_sparing_figure
 
 SPACING_mm = 1.0  # 2 mm for testing, 1 mm for the final figures
@@ -23,8 +23,11 @@ def dose_rate(points):
     return point_dose_all_beams(points, S, E, u, mask_init, D0, 1.0, DAF, RDF)
 
 
-# T_rad as in Task 12: the coldest PTV grid point gets exactly D100, no more dose than necessary
-min_rate = np.min(dose_rate(sample_sphere_points(config.PTV_CENTER_mm, config.PTV_RADIUS_mm, SPACING_mm)))
+# T_rad: the coldest PTV point gets exactly D100, no more dose than necessary. The coldest point is on the
+# PTV surface, which the grid only touches in a few places, so surface points are added to the grid.
+ptv_check = np.vstack([sample_sphere_points(config.PTV_CENTER_mm, config.PTV_RADIUS_mm, SPACING_mm),
+                       sample_sphere_shell(config.PTV_CENTER_mm, config.PTV_RADIUS_mm, SPACING_mm)])
+min_rate = np.min(dose_rate(ptv_check))
 T_rad = config.D100_Gy / min_rate
 
 lines = [

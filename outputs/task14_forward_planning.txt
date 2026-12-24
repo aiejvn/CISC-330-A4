@@ -1,28 +1,40 @@
 Task 14: iterative forward planning from a failing plan
+Goals: PTV min >= 40 Gy, shell max <= 20 Gy, OAR max <= 16 Gy (goals column: p = pass, F = fail, in that order)
+Baseline: 34 mm first plan, 98 beams blocked, T_rad = 95 min
 
-Beam diameter 32 mm: 87 of 201 beams cross the OAR and start blocked
-Goals: PTV min >= 40 Gy, shell max <= 20 Gy, OAR max <= 16 Gy
+ it step   on   T_rad  PTV min shell max  OAR max  goals  action
+  0    0  103   95.00    37.83     21.09    14.68  FFp    start: 34 mm first plan
+  1    1  103  100.46    40.00     22.30    15.53  pFp    step 1: T_rad to the PTV minimum
+  2    2  104   99.30    40.00     22.15    15.61  pFp    step 2: unblock D14 (V = 0.5 mm^3) + step 1
+  3    2  105   98.29    40.00     22.16    15.71  pFp    step 2: unblock B16 (V = 2.9 mm^3) + step 1
+  4    2  106   97.58    40.00     22.12    15.74  pFp    step 2: unblock E35 (V = 2.9 mm^3) + step 1
+  5    2  107   96.43    40.00     21.86    15.81  pFp    step 2: unblock A26 (V = 5.5 mm^3) + step 1
+  6    2  108   96.07    40.00     21.85    15.85  pFp    step 2: unblock B02 (V = 9.5 mm^3) + step 1
+  7    2  109   95.09    40.00     21.84    15.93  pFp    step 2: unblock A37 (V = 9.7 mm^3) + step 1
+  8    2  110   94.66    40.00     21.82    15.97  pFp    step 2: unblock C01 (V = 26.6 mm^3), 1 beam rejected (would break the OAR) + step 1
+  9    3  183  100.51    40.00     20.44    16.10  pFF    step 3: 2 fractions, 2nd blocks 37 beams aimed at the dose maxima, time split 0.80/0.20
+ 10    4  239   93.05    40.00     21.46    15.22  pFp    step 4: 2nd isocenter 4 mm away from the OAR, time split 0.95/0.05
+ 11    5  114   99.43    40.00     20.87    12.52  pFp    step 5, 32 mm: step 1: T_rad to the PTV minimum
+ 12    5  115   99.12    40.00     20.80    12.56  pFp    step 5, 32 mm: step 2: unblock A03 (V = 0.5 mm^3) + step 1
+ 13    5  116   98.01    40.00     20.57    12.65  pFp    step 5, 32 mm: step 2: unblock E13 (V = 0.5 mm^3) + step 1
+ 14    5  117   97.07    40.00     20.42    12.77  pFp    step 5, 32 mm: step 2: unblock B35 (V = 1.7 mm^3) + step 1
+ 15    5  118   96.25    40.00     20.42    12.89  pFp    step 5, 32 mm: step 2: unblock A16 (V = 3.0 mm^3) + step 1
+ 16    5  119   95.24    40.00     20.21    12.99  pFp    step 5, 32 mm: step 2: unblock B27 (V = 5.5 mm^3) + step 1
+ 17    5  120   94.32    40.00     20.02    13.12  pFp    step 5, 32 mm: step 2: unblock C28 (V = 16.7 mm^3) + step 1
+ 18    5  121   93.41    40.00     19.82    13.24  ppp    step 5, 32 mm: step 2: unblock C26 (V = 18.7 mm^3) + step 1
 
- it   on   T_rad  PTV min shell max  OAR max  goals  action
-  0  114   97.00    39.27     20.36    12.21  FFp    start: 32 mm first plan
-  1  114   98.81    40.00     20.74    12.44  pFp    step 1: T_rad to the PTV minimum
-  2  115   98.52    40.00     20.67    12.49  pFp    step 2: unblock A03 (V = 0.5 mm^3) + step 1
-  3  116   97.39    40.00     20.44    12.57  pFp    step 2: unblock E13 (V = 0.5 mm^3) + step 1
-  4  117   96.49    40.00     20.29    12.69  pFp    step 2: unblock B35 (V = 1.7 mm^3) + step 1
-  5  118   95.68    40.00     20.30    12.82  pFp    step 2: unblock A16 (V = 3.0 mm^3) + step 1
-  6  119   94.74    40.00     20.10    12.92  pFp    step 2: unblock B27 (V = 5.5 mm^3) + step 1
-  7  120   93.85    40.00     19.92    13.05  ppp    step 2: unblock C28 (V = 16.7 mm^3) + step 1
+Costly steps tried: step 3 not valid, step 4 not valid, step 5 valid
+Final plan: VALID after 18 iterations, T_rad = 93.41 min (total)
+  shot 1: isocenter [-30.  60.   0.] mm, 32 mm beams, 121 beams on, T = 93.41 min
+  OAR-crossing beams unblocked (7): A03, A16, B27, B35, C26, C28, E13
+  beams blocked (80): A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, A27, A28, A29, A30, A31, A32, A33, A34, A35, A36, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14, B15, B28, B29, B30, B31, B32, B33, B34, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, C12, C13, C27, D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12
 
-(goals: p = pass, F = fail, in the order PTV, fall-off, OAR)
+PTV coverage (14147 grid + 2828 surface points): min = 40.00 Gy (grid alone 40.19 Gy), max = 69.83 Gy, mean = 59.97 Gy
+  minimum-dose point at [-36.2  62.8 -13.4] mm (15.0 mm from the PTV center)
+  100.0% of the PTV volume receives >= 40 Gy; PTV min >= 40 Gy: PASS
 
-Final plan: VALID after 7 iterations, 120 beams on (6 of them cross the OAR), T_rad = 93.85 min
+Dose fall-off (shell r = 35 mm, 15394 points): max 19.82 Gy at [-49.2  32.3   9.5] mm, limit 20 Gy: PASS
+  highest dose vs distance outside the PTV surface (mm : Gy): 0:58.5, 5:46.9, 10:34.6, 15:25.9, 20:19.8, 25:16.0, 30:13.2, 35:11.2
 
-PTV coverage (14147 points): min = 40.00 Gy, max = 69.46 Gy, mean = 59.66 Gy
-  coldest point at [-35.  62. -14.] mm (15.0 mm from the PTV center)
-  100.0% of the PTV receives >= 40 Gy: PASS
-
-Dose fall-off (shell r = 35 mm, 15394 points): hottest 19.92 Gy at [-49.2  32.3   9.5] mm, limit 20 Gy: PASS
-  highest dose vs distance outside the PTV surface (mm : Gy): 0:58.4, 5:47.0, 10:34.8, 15:26.0, 20:19.9, 25:16.1, 30:13.3, 35:11.2
-
-OAR sparing (14147 grid + 2828 surface points): hottest 13.05 Gy at [-11.3  54.4  11.2] mm (7.5 mm from the PTV surface), limit 16 Gy: PASS
-  OAR grid: mean = 0.41 Gy, 11.7% of the volume >= 1 Gy
+OAR sparing (14147 grid + 2828 surface points): max 13.24 Gy at [-11.3  54.4  11.2] mm (7.5 mm from the PTV surface), limit 16 Gy: PASS
+  OAR grid: mean = 0.43 Gy, 12.2% of the volume >= 1 Gy

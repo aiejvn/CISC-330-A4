@@ -62,13 +62,19 @@ def _limit_colorbar(fig, ax, cmap, norm, what, limit):
 
 
 def ptv_coverage_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task="Task 13"):
-    """Cut-away 3D point cloud of the PTV (and the OAR for context), coldest PTV point ringed."""
+    """Cut-away 3D point cloud of the PTV (and the OAR for context), coldest PTV point ringed.
+    The coldest PTV point and the hottest OAR point lie on the sphere surfaces, which the 3D grids only
+    touch in a few places, so surface points are added to both grids for the extremes."""
     ptv_pts = sample_sphere_points(ptv_c, R_ptv, spacing_mm)
     oar_pts = sample_sphere_points(oar_c, R_oar, spacing_mm)
+    ptv_surf = sample_sphere_shell(ptv_c, R_ptv, spacing_mm)
     ptv_dose, oar_dose = T_rad * dose_rate(ptv_pts), T_rad * dose_rate(oar_pts)
-    coldest = ptv_pts[np.argmin(ptv_dose)]
-    covered = 100.0 * np.mean(ptv_dose >= config.D100_Gy - 1e-9)
-    result = _pass_fail(ptv_dose.min() >= config.D100_Gy - 1e-9)
+    surf_dose = T_rad * dose_rate(ptv_surf)
+    oar_max = max(oar_dose.max(), (T_rad * dose_rate(sample_sphere_shell(oar_c, R_oar, spacing_mm))).max())
+    all_pts, all_dose = np.vstack([ptv_pts, ptv_surf]), np.concatenate([ptv_dose, surf_dose])
+    coldest, ptv_min = all_pts[np.argmin(all_dose)], all_dose.min()
+    covered = 100.0 * np.mean(ptv_dose >= config.D100_Gy - 1e-9)       # share of the PTV volume (grid)
+    result = _pass_fail(ptv_min >= config.D100_Gy - 1e-9)
 
     # Keep the far half of each sphere so the cut face looks at the camera and shows the inside
     far_ptv, far_oar = (ptv_pts - ptv_c) @ CAM <= 0, (oar_pts - oar_c) @ CAM <= 0
@@ -77,15 +83,15 @@ def ptv_coverage_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task
     norm = colors.Normalize(0, dmax)
 
     fig = plt.figure(figsize=(7, 5.6))
-    ax = fig.add_subplot(111, projection="3d")
+    ax = fig.add_subplot(111, projection="3d", proj_type="ortho")
     ax.scatter(*ptv_pts[far_ptv].T, c=ptv_dose[far_ptv], cmap=cmap, norm=norm, s=4, depthshade=False)
     ax.scatter(*oar_pts[far_oar].T, c=oar_dose[far_oar], cmap=cmap, norm=norm, s=4, depthshade=False,
                edgecolors=style.OAR_COLOR, linewidths=0.1)
     _ring(ax, coldest)
     ax.text(*(ptv_c + [0, 0, -R_ptv - 8]), "PTV", fontsize=8)
-    ax.text(*(oar_c + [0, 0, R_oar + 4]), f"OAR  max {oar_dose.max():.1f} Gy", fontsize=8)
+    ax.text(*(oar_c + [0, 0, R_oar + 4]), f"OAR  max {oar_max:.2f} Gy", fontsize=8)
     ax.text2D(0.02, 0.95, f"{covered:.0f}% of PTV >= {config.D100_Gy:g} Gy: {result}\n"
-              f"PTV min {ptv_dose.min():.1f} Gy (ringed), max {ptv_dose.max():.1f} Gy",
+              f"PTV min {ptv_min:.2f} Gy (ringed), max {ptv_dose.max():.2f} Gy",
               transform=ax.transAxes, fontsize=8.5, va="top")
     style.equal_3d_axes(ax, np.vstack([ptv_c - 32, ptv_c + 32, oar_c - 18, oar_c + 18]))
     ax.view_init(elev=ELEV, azim=AZIM)
@@ -98,10 +104,10 @@ def ptv_coverage_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task
     style.save_figure(fig, name)
 
     return [
-        f"PTV coverage ({len(ptv_pts)} points): min = {ptv_dose.min():.2f} Gy, max = {ptv_dose.max():.2f} Gy, "
-        f"mean = {ptv_dose.mean():.2f} Gy",
-        f"  coldest point at {np.round(coldest, 1)} mm ({np.linalg.norm(coldest - ptv_c):.1f} mm from the PTV center)",
-        f"  {covered:.1f}% of the PTV receives >= {config.D100_Gy:g} Gy: {result}",
+        f"PTV coverage ({len(ptv_pts)} grid + {len(ptv_surf)} surface points): min = {ptv_min:.2f} Gy "
+        f"(grid alone {ptv_dose.min():.2f} Gy), max = {ptv_dose.max():.2f} Gy, mean = {ptv_dose.mean():.2f} Gy",
+        f"  minimum-dose point at {np.round(coldest, 1)} mm ({np.linalg.norm(coldest - ptv_c):.1f} mm from the PTV center)",
+        f"  {covered:.1f}% of the PTV volume receives >= {config.D100_Gy:g} Gy; PTV min >= {config.D100_Gy:g} Gy: {result}",
     ]
 
 
@@ -119,12 +125,12 @@ def falloff_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task="Tas
 
     cmap, norm = _limit_cmap(SHELL_LIMIT_Gy)
     fig = plt.figure(figsize=(11, 5.4))
-    ax = fig.add_subplot(1, 2, 1, projection="3d")
+    ax = fig.add_subplot(1, 2, 1, projection="3d", proj_type="ortho")
     ax.scatter(*shell.T, c=d_shell, cmap=cmap, norm=norm, s=3, depthshade=False)
     _wire_sphere(ax, ptv_c, R_ptv, style.PTV_COLOR)
     _wire_sphere(ax, oar_c, R_oar, style.OAR_COLOR)
     _ring(ax, shell[k])
-    ax.text2D(0.02, 0.95, f"Hottest shell point: {hottest:.1f} Gy", transform=ax.transAxes, fontsize=9)
+    ax.text2D(0.02, 0.95, f"Max shell dose: {hottest:.2f} Gy (ringed)", transform=ax.transAxes, fontsize=9)
     style.equal_3d_axes(ax, np.vstack([ptv_c - r_shell, ptv_c + r_shell]))
     hot = shell[k] - ptv_c  # look straight at the hottest shell point so it is on the visible side
     ax.view_init(elev=np.degrees(np.arcsin(hot[2] / np.linalg.norm(hot))),
@@ -139,7 +145,7 @@ def falloff_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task="Tas
     ax2.axvline(FALLOFF_mm, color="gray", linestyle=":", linewidth=1)
     ax2.axhline(config.D100_Gy, color="gray", linestyle=":", linewidth=0.8)
     ax2.plot([FALLOFF_mm], [hottest], "o", color="black")
-    ax2.annotate(f"Hottest shell point: {hottest:.1f} Gy ({result})", (FALLOFF_mm, hottest),
+    ax2.annotate(f"Max shell dose: {hottest:.2f} Gy ({result})", (FALLOFF_mm, hottest),
                  xytext=(8, 10), textcoords="offset points", fontsize=8.5)
     ax2.text(0.5, config.D100_Gy + 1, f"prescription {config.D100_Gy:g} Gy", fontsize=8, color="gray")
     ax2.set_xlabel("Distance outside the PTV surface (mm)")
@@ -153,7 +159,7 @@ def falloff_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task="Tas
     style.save_figure(fig, name)
 
     return [
-        f"Dose fall-off (shell r = {r_shell:g} mm, {len(shell)} points): hottest {hottest:.2f} Gy "
+        f"Dose fall-off (shell r = {r_shell:g} mm, {len(shell)} points): max {hottest:.2f} Gy "
         f"at {np.round(shell[k], 1)} mm, limit {SHELL_LIMIT_Gy:g} Gy: {result}",
         "  highest dose vs distance outside the PTV surface (mm : Gy): "
         + ", ".join(f"{s:g}:{m:.1f}" for s, m in zip(dist[::5], max_at[::5])),
@@ -173,11 +179,11 @@ def oar_sparing_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task=
 
     cmap, norm = _limit_cmap(OAR_LIMIT_Gy)
     fig = plt.figure(figsize=(11, 5.4))
-    ax = fig.add_subplot(1, 2, 1, projection="3d")
+    ax = fig.add_subplot(1, 2, 1, projection="3d", proj_type="ortho")
     ax.scatter(*oar_surf.T, c=d_surf, cmap=cmap, norm=norm, s=4, depthshade=False)
     _wire_sphere(ax, ptv_c, R_ptv, style.PTV_COLOR, linewidth=0.6, alpha=0.7)
     _ring(ax, all_pts[k])
-    ax.text2D(0.02, 0.95, f"Hottest OAR point: {hottest:.1f} Gy", transform=ax.transAxes, fontsize=9)
+    ax.text2D(0.02, 0.95, f"Max OAR dose: {hottest:.2f} Gy (ringed)", transform=ax.transAxes, fontsize=9)
     ax.text(*(ptv_c + [0, 0, -R_ptv - 8]), "PTV", fontsize=8, color=style.PTV_COLOR)
     style.equal_3d_axes(ax, np.vstack([ptv_c - R_ptv, ptv_c + R_ptv, oar_c - R_oar, oar_c + R_oar]))
     ax.view_init(elev=ELEV, azim=AZIM)
@@ -192,7 +198,7 @@ def oar_sparing_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task=
              linewidth=2, label="OAR")
     ax2.axvline(OAR_LIMIT_Gy, color="black", linestyle="--", linewidth=1, label=f"limit {OAR_LIMIT_Gy:g} Gy (40%)")
     ax2.plot([hottest], [0], "o", color="black", clip_on=False, zorder=5)
-    ax2.annotate(f"Hottest OAR point: {hottest:.1f} Gy ({result})", (hottest, 0),
+    ax2.annotate(f"Max OAR dose: {hottest:.2f} Gy ({result})", (hottest, 0),
                  xytext=(0, 30), textcoords="offset points", ha="center", fontsize=8.5)
     ax2.set_xlabel("Dose (Gy)")
     ax2.set_ylabel("OAR volume receiving at least this dose (%)")
@@ -205,7 +211,7 @@ def oar_sparing_figure(dose_rate, T_rad, plan_label, name, spacing_mm=1.0, task=
     style.save_figure(fig, name)
 
     return [
-        f"OAR sparing ({len(oar_pts)} grid + {len(oar_surf)} surface points): hottest {hottest:.2f} Gy "
+        f"OAR sparing ({len(oar_pts)} grid + {len(oar_surf)} surface points): max {hottest:.2f} Gy "
         f"at {np.round(all_pts[k], 1)} mm ({np.linalg.norm(all_pts[k] - ptv_c) - R_ptv:.1f} mm from the PTV surface), "
         f"limit {OAR_LIMIT_Gy:g} Gy: {result}",
         f"  OAR grid: mean = {d_oar.mean():.2f} Gy, {100 * np.mean(d_oar >= 1.0):.1f}% of the volume >= 1 Gy",
