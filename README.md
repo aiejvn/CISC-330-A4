@@ -43,6 +43,7 @@ tables and figures are saved in `outputs/`.
 | `beam_safety.py` | Task 7: `intersection_volume`, `beam_safety`, `safety_ranking`, `initial_beam_mask`, `unblock_least_unsafe` |
 | `dose.py` | Tasks 8 to 11: `radial_distance_from_beam`, `beam_depth_from_skin`, `point_dose_one_beam`, `point_dose_all_beams` |
 | `dose_figures.py` | Tasks 13 and 14: one figure per treatment goal for any plan: `ptv_coverage_figure`, `falloff_figure`, `oar_sparing_figure` |
+| `planning.py` | Task 14: plans made of one or more shots, the dose and the three goals of a plan, and the five steps of forward planning (`forward_plan`) |
 | `plot_style.py` | colors and settings shared by all figures |
 | `run_task1_transform.py` to `run_task7_beam_safety.py` | make the tables and figures of Tasks 1 to 7 |
 | `run_task8_radial_distance.py` to `run_task11_all_beams_dose.py` | the test cases of Tasks 8 to 11 |
